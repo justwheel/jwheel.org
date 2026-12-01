@@ -32,8 +32,8 @@ Read it before changing anything under `themes/toph/`, and do not restate its co
 This file covers what the theme's cannot know — site content, configuration, deployment, and the editorial rules specific to jwheel.org.
 
 Two categories are **deliberately duplicated** across both files, because they are safety-critical and an agent may only ever read one: the git workflow and the GitHub write-consent protocol.
-Keep them synchronized, with one intentional exception: the issue-mutation delegation described under "GitHub API Access" is site-specific and is not mirrored in the theme's file.
-That delegation covers this repository's issues only; work inside `themes/toph/` still follows the theme's stricter rule until its file is updated.
+Keep them synchronized, with one intentional exception: delegating issue changes, described under "GitHub API Access", is site-specific and is not mirrored in the theme's file.
+Pull request review delegation and the review-posting mechanics appear in both files.
 Any other disagreement between the two files is a bug to reconcile, not a precedence question, and the fix belongs in both.
 
 ## Common Developer Commands
@@ -369,9 +369,13 @@ Never combine "make this change" and "send it" into one step.
 2. Present payload/diff to user for review.
 3. Present copy-pasteable `gh` command (e.g., `gh issue comment <n> --body-file=/tmp/agents/<harness>/comment.txt`).
 4. The user runs it, or — for the delegated cases below — the agent runs it after consent.
-- **Issue-mutation delegation**: The user has granted the agent permission to execute **issue** mutations — comments, labels, assignments, milestones, and open/close/reopen state changes — after consenting to the reviewed payload.
-This does **not** extend to pull requests, reviews, releases, tags, branches, or repository settings; the user still runs those.
-It is scoped to `justwheel/jwheel.org`, so anything under `themes/toph/` follows the theme's stricter rule until that file is updated.
+- **Delegated changes**: once the user has approved the verbatim payload, the agent may carry out (a) issue changes (comments, labels, assignments, milestones, and closing or reopening) in `justwheel/jwheel.org`, and (b) pull request reviews (creating a review, its inline comments, and submitting it) in both `justwheel/jwheel.org` and `justwheel/toph-hugo-theme`.
+Delegation does not cover creating, editing, or merging PRs, nor releases, tags, branches, or repository settings; the user still runs those.
+- **Posting a review**: inline comments attach only to lines inside the PR's diff, numbered by the new file on the `RIGHT` side.
+A note about an unchanged line goes in the review body.
+Before posting, print each anchored line from the PR head to confirm it is the line the comment discusses, and end each range on a non-blank line.
+Through the GitHub MCP: create a pending review pinned to the head commit, add each comment, then submit with the body and event.
+Confirm the result with `gh api repos/<owner>/<repo>/pulls/<n>/reviews` and `/comments`.
 - **AI Disclosure**: On GitHub surfaces — issues, pull requests, and comments — disclose AI assistance as `"LLM-gen-AI"` and never name a specific model or vendor.
 Site content is separate: a generated featured image credits the image API in the post body, as described under "Cover images".
 
@@ -385,7 +389,7 @@ Consecutive lines render as one paragraph.
 
 ## Known Defects & Future Work
 
-Tracking for work confirmed by the October–November 2026 audit sessions, plus the fixes that landed since.
+Tracking for work confirmed by the October–December 2026 audit sessions, plus the fixes that landed since.
 The GitHub issue trackers remain the canonical backlog; this section records findings and gotchas an agent would otherwise have to rediscover.
 
 ### Live production defects
@@ -399,7 +403,7 @@ The fix is theme-side (see below) and lands as a theme PR plus submodule bump in
 ### Theme work
 
 - **Landed on site**: toph PR #102 (editorial blockquote and verse styling — `components/_blockquote.css`, `quote:` tokens in `data/style.yaml`); toph#88 (localized recent-posts partial with language-aware archive link and RTL arrow flow); toph#82 (print stylesheet no longer leaks the dark-mode code color) in 85f45c2; and the blog archetype scaffold in 1ab9ae1, which gives both formats the same front matter.
-All are live here through a sequence of pins: 13a6ec9 carried the theme's side of `/llms.txt` and its own CI move to Hugo 0.170.0, and the current pin d0381ef adds the larger body text (f343ce5) and the lowercase `social` nav label (4809a23).
+All are live here through a sequence of pins: 13a6ec9 carried the theme's side of `/llms.txt` and its own CI move to Hugo 0.170.0, and the pin d0381ef added the larger body text (f343ce5) and the lowercase `social` nav label (4809a23), and the current pin 4511642 records the contribution review rules and the delegating of pull request reviews.
 The lowercase label belongs upstream because every downstream site inherits the same menu row, and a site-level override would have duplicated the English i18n file to change one word.
 The theme's own CI and this site's workflow both pin Hugo 0.170.0, and they should stay in step.
 - **AsciiDoc subpath image rebasing**: `render-page-content.html` currently rebases AsciiDoc hyperlinks (`href`), but root-relative AsciiDoc image `src="(/[^/" ][^"]*)"` outputs remain domain-root-relative, breaking under subpath deployments like preview builds or project Pages sites. Parity requires extending the post-processing helper to rebase image `src` paths without mutating already-resolved or external URLs.
@@ -414,6 +418,9 @@ Migrate each to the corresponding `Page` method (`.Description`, `.Title`) befor
 Add `markup.highlight.style` only when a post actually needs lexed highlighting, since the class-based mode-aware fix is not in place yet.
 - **toph#81** (exampleSite dark palette): contributor-driven; review is gated on #78's both-modes auditing.
 - **Smalls**: toph#95 (`main.css` minify plus reproducible fingerprints).
+- **toph#107 forms** (open; from wilfriedE, a contribution Justin encouraged): changes requested 2026-12-01.
+The agreed target is a newsletter form and a contact form that work with any backend.
+The review asked to trim scope, validation, and the test script; to drop `form.js` in favour of a plain POST; and to ship one AsciiDoc example post in all four languages, all within the same PR.
 - **Parked**: toph#52 (comments; Staticman vs. Remark42 decision), toph#87 (theme-aware hero images), toph#96 (Bootstrap JS tree-shaking).
 
 ### Site work
@@ -430,6 +437,8 @@ The `featured:` question was settled in favour of a data-file list, and non-Engl
 - **#3 closed as not planned**: the friend shout-outs archetype was closed on 2026-11-08; it does not fit the site's direction, and an ordinary post or a `footer` entry already covers the use case.
 - **Biography split landed**: 69da4fb moved the homepage, Red Hat profile, About Me page, and `job_title` to the AI Alignment Community Architect role, kept the Fedora Community Architect years as dated history, and carried the same split into the Spanish, Arabic, and Hindi pages.
 - **UNICEF translated**: 74b546e added the `47-unicef` profile in Spanish, Arabic, and Hindi, which is what returned it to the project section and carousel on those three homepages; see "Biography and the current role" for the surfaces that move together.
+- **UNICEF title wording (open)**: line 31 of `content/projects/47-unicef.{es,ar,hi}.md` describes Whitehurst's titles as held "then" (`entonces` / `آنذاك` / `तत्कालीन`) where the English says "former".
+Align the three translations with the English in a content commit.
 
 ### Session-verified gotchas
 
@@ -438,4 +447,5 @@ The `featured:` question was settled in favour of a data-file list, and non-Engl
 - Headless Chrome defaults `prefers-color-scheme` to light.
 - Chroma `noClasses` bakes the highlight style's background onto `pre` at build time while uncolored tokens inherit the mode-flipping `--bs-code-color` — the mechanism behind dark-mode code contrast failures.
 - pa11y-ci is unreliable at concurrency above 1 under memory pressure; concurrency 1 is deterministic.
-- The GitHub MCP token is read-only; the `gh` CLI is the working mutation path.
+- The GitHub MCP server can write: it posted the toph#107 review on 2026-12-01.
+Write access does not change the consent rules.
