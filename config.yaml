@@ -53,6 +53,11 @@ security:
 markup:
   asciidocExt:
     preserveTOC: true
+    attributes:
+      source-highlighter: rouge
+      rouge-css: class
+  highlight:
+    noClasses: false
 
 
 # --- privacy settings ---

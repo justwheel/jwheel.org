@@ -30,7 +30,7 @@ The theme is developed in a separate repository:
 ### Prerequisites
 
 - [Hugo](https://gohugo.io/installation/) 0.170.0 or later
-- [Asciidoctor](https://asciidoctor.org/) (for AsciiDoc content)
+- [Asciidoctor](https://asciidoctor.org/) and [Rouge](https://rouge.jneen.net/) (install with `gem install asciidoctor rouge`)
 - Git (for submodule management)
 
 ### Getting started
